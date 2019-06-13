@@ -1,1 +1,66 @@
 # Introduction
+
+This is a guide to explain how to get an event report through iland's API with PHP and then create an HTML table using the information from the report.
+
+To follow along with this example run the following command:
+```
+git clone https://github.com/ilanddev/php-examples.git
+```
+
+And then `cd` into the `get-event-report` and follow along with PHP file. 
+
+# Getting a user's inventory
+
+Before we get an event report we must an organization's UUID. The org's UUID is what we use to generate and get event reports.
+
+To find an org's uuid we will get the inventory for the user and lazily grab the first organization. 
+
+To get a user's inventory we use the GET endpoint `/users/{username}/inventory`. We get the inventory with the following call:
+```
+doRequest(sprintf('%s/users/%s/inventory', BASE_API, $username))
+```
+
+The `doRequest` function takes two variables, first a required URI path and secondly options for curl which is an optional parameter. 
+
+Looking at the documentation [here](https://us-east-1.api.ilandcloud.com/doc/current/#/users/getInventory) we see that the user inventory endpoint returns an array called 'inventory'. This shows all of the resources the user has access to. 
+
+Within the inventory array we see that there is another array called `entities`, within that array is what we are looking for, an organization. 
+
+We lazily get the first company in the returned user inventory array and get the first org within that company with this code:
+```
+$orgs = doRequest(sprintf('%s/users/%s/inventory', BASE_API, $username))['inventory']['0']['entities']['IAAS_ORGANIZATION'];
+return $orgs['0'];
+```
+
+We are getting the whole organization array and not just the UUID here because we are also interested in the name of the organization when creating the HTML table. 
+
+Here is how we get the `org_uuid` and the `org_name` with our function:
+```
+$org = getOrgFromUserInventory(USERNAME);
+$org_uuid = $org['uuid'];
+$org_name = $org['name'];
+```
+
+# Getting the latest vulnerability report
+
+Now that we have an org's uuid we can get the latest report. In these examples I will be getting a `vulnerability` report but you can all the types of reports you want [here](https://us-east-1.api.ilandcloud.com/doc/current/#/org-reporting) in the documentation. 
+
+From the documentation we can see that the endpoint we need to get a vulnerability report is `/orgs/{orgUuid}/vulnerability-reports` and that it takes an org uuid as a path parameter. To get the latest report it has the query param boolean option called `latest`.
+
+So using our `doRequest` function we can write the following to get the vulnerability report:
+
+```
+return doRequest(sprintf("%s/orgs/%s/%s-reports?latest=true", BASE_API, $org_uuid, $type))['data']['0']['uuid'];
+```
+
+This code is from the function `getLatestEventReportUuid` which takes a `org_uuid` and an event type called `type` as parameters. 
+
+Now unlike the previous example we aren't returning a whole array but just the string of the report uuid we want. 
+To do this we look at the documentation and see that the API returns a JSON array called `data` in which lies the report uuid called `uuid` we want. 
+
+# Generating a vulnerability report
+
+Let's say that you don't want the latest report but you want a custom report based on the 
+
+
+# Creating an HTML table using the report's content
