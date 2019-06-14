@@ -100,3 +100,6 @@ The following code is how
 
 
 # Creating an HTML table using the report's content
+
+![](https://github.com/nksprzak/php-examples/blob/master/vuln_host_table.png)
+![](https://github.com/nksprzak/php-examples/blob/master/antimalware_event_table.png)
