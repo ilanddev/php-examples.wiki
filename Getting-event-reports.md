@@ -58,9 +58,40 @@ This code is from the function `getLatestEventReportUuid` which takes a `org_uui
 Now unlike the previous example we aren't returning a whole array but just the string of the report uuid we want. 
 To do this we look at the documentation and see that the API returns a JSON array called `data` in which lies the report uuid called `uuid` we want. 
 
-# Generating a vulnerability report
+# Generating a antimalware report
 
-Let's say that you don't want the latest report but you want a custom report based on the 
+Let's say that you don't want the latest report but you want a custom report based on the certain range of days. Looking at the API documentation we can see that some of the reports generated take query parameters for start and end dates. For this example we will generate a antimalware report.
+
+We can generate a antimalware report based on the specific dates that we want with the following POST endpoint, `/orgs/{orgUuid}/actions/generate-antimalware-report`.
+
+Based on the documentation [here](https://us-east-1.api.ilandcloud.com/doc/current/#/org-reporting/generateAntiMalwareReport), we can see there are two query parameters we can pass. A `start` time and an `end` time. 
+
+Making a call with the API using these two parameters looks like the following:
+```
+return doRequest(sprintf("%s/orgs/%s/actions/generate-%s-report?start=%s&end=%s", 
+                 BASE_API, $org_uuid, $type, $start, $end), $options)['uuid'];
+
+```
+
+Notice how we are passing a variable called `$options` in this request. Why? Well because since this is a POST request we require different `curl` options for making the request.
+
+The following code is what we set for the curl options:
+```
+$options = array(CURLOPT_FAILONERROR => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST => 1,
+        CURLOPT_HTTPHEADER => array(
+            'Accept: application/vnd.ilandcloud.api.v1.0+json',
+            'Authorization: Bearer ' . getAccessToken(),
+            'Content-Type: application/json'
+        ));
+```
+
+Here we set the `CURLOPT_POST` to 1 and also note that we set the `Content-Type` to `application/json`. If you look at the function `doRequest` by default the parameters `options` is set to NULL so if you want to override it you must pass your own array of curl options. 
+
+# Getting and syncing tasks
+
+From the documentation on  
 
 
 # Creating an HTML table using the report's content
