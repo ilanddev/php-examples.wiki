@@ -74,6 +74,12 @@ return doRequest(sprintf("%s/orgs/%s/actions/generate-%s-report?start=%s&end=%s"
 
 ```
 
+Getting start and end times are as simple as calling PHP's `time` library, though note that you must convert the time to epoch milliseconds. This is easily done by multiplying by a 1000. Here's how to get the current time and three months ago. 
+```
+$current_date = time();
+$three_months_ago = strtotime(date("Y-m-d H:i:s", $current_date) . " -3 month");
+```
+
 Notice how we are passing a variable called `$options` in this request. Why? Well because since this is a POST request we require different `curl` options for making the request.
 
 The following code is what we set for the curl options:
