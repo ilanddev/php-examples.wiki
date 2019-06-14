@@ -59,7 +59,7 @@ This code is from the function `getLatestEventReportUuid` which takes a `org_uui
 Now unlike the previous example we aren't returning a whole array but just the string of the report uuid we want. 
 To do this we look at the documentation and see that the API returns a JSON array called `data` in which lies the report uuid called `uuid` we want. 
 
-# Generating a antimalware report
+# Generating an antimalware report
 
 Let's say that you don't want the latest report but you want a custom report based on the certain range of days. Looking at the API documentation we can see that some of the reports generated take query parameters for start and end dates. For this example we will generate a antimalware report.
 
@@ -96,10 +96,71 @@ From the documentation on generating antimalware events we can see that we back 
 
 To get a task we will use the GET endpoint `/tasks/{taskUuid}` but why do we need a task if we already got one back from the generate antimalware report endpoint? Well we need to get a task because the one we got back isn't synced so if we were to try and get the report before the generate task was synced we'd get a 404. 
 
-The following code is how 
+The following code is how we wait for a task to sync given it's uuid:
 
+```
+ $task = doRequest(sprintf('%s/tasks/%s', BASE_API, $task_uuid));
+    while ($task['synced'] != 'true') {
+        // wait 5 seconds before checking if the task has synced.
+        sleep(5);
+        $task = doRequest(sprintf('%s/tasks/%s', BASE_API, $task_uuid));
+    }
+    return $task;
+```
 
-# Creating an HTML table using the report's content
+We wait 5 seconds before hitting the API again and checking whether or not the task has synced yet. If the task is synced then we return the task. 
+
+Within the returned synced task is the `report_uuid` in the array called `other_attributes` labeled `file_uuid`.
+
+# Creating a HTML table using the report's content
+
+Now that we have a vulnerability report's uuid and an antimalware report's uuid we can generate an HTML table using their report JSON content. 
+
+To get the report JSON content of a file we use this GET endpoint `/orgs/{orgUuid}/reports/{reportUuid}` using the following code. 
+```
+function getReportJson($org_uuid, $report_uuid)
+{
+    return doRequest(sprintf("%s/orgs/%s/reports/%s", BASE_API, $org_uuid, $report_uuid));
+}
+```
+
+With this function we get back a JSON array called `json_content` that has the necessary information to create an HTML table. 
+
+All of the reports return different `json_content` arrays that will have different information in them so you will have to try and test to work with whichever type of report that you want. 
+
+For a vulnerability report there is an array called `vulns_by_host` that we want to get make a an interesting table. Here is the following code I used to make a vulnerability HTML table:
+```
+function createVulnerabilityByHostTable($org_uuid, $org_name, $report_uuid)
+{
+    echo '<h1>Vulnerability By Hosts for Organization: ' . $org_name . '</h1>';
+    $vuln_json = json_decode(getReportJson($org_uuid, $report_uuid)['json_content'], true);
+    foreach ($vuln_json['vulns_by_host'] as $value) {
+        echo createHtmlTable($value);
+    }
+}
+```
+
+The following code created the following table when run:
+
 
 ![](https://github.com/nksprzak/php-examples/blob/master/vuln_host_table.png)
+
+If you look in the `get-event-report.php` example you can see the function `createHtmlTable` which takes an array as a parameter and makes a simple HTML out of the data. 
+
+For antimalware report there is an array in the `json_content` called `anti_malware_event_map` which has the relevant data to create a basic HTML table. 
+
+Here is the following code I used to create the antimalware event HTML table:
+```
+$event_json = json_decode(getReportJson($org_uuid, $report_uuid)['json_content'], true);
+    $antimalware_events = $event_json['anti_malware_event_map'][0][1];
+    if(count($antimalware_events) > 0) {
+        echo '<h1>Antimalware Events for Organization: '. $org_name .'</h1>';
+        echo createHtmlTable($antimalware_events);
+    }
+```
+
+Note that I check to make sure that the array has data before trying to make an HTML out of it. Since sometimes there aren't antimalware events you would errors trying to create a HTML table out of an empty array. 
+
+Below is the HTML table I created with the code:
+
 ![](https://github.com/nksprzak/php-examples/blob/master/antimalware_event_table.png)
