@@ -28,7 +28,8 @@ Within the inventory array we see that there is another array called `entities`,
 
 We lazily get the first company in the returned user inventory array and get the first org within that company with this code:
 ```
-$orgs = doRequest(sprintf('%s/users/%s/inventory', BASE_API, $username))['inventory']['0']['entities']['IAAS_ORGANIZATION'];
+$orgs = doRequest(sprintf('%s/users/%s/inventory', BASE_API, $username))
+['inventory']['0']['entities']['IAAS_ORGANIZATION'];
 return $orgs['0'];
 ```
 
@@ -91,7 +92,11 @@ Here we set the `CURLOPT_POST` to 1 and also note that we set the `Content-Type`
 
 # Getting and syncing tasks
 
-From the documentation on  
+From the documentation on generating antimalware events we can see that we back JSON that has a `uuid`. Now what is that object? Well it is a Task object that we can use to track the progress of the report generation.
+
+To get a task we will use the GET endpoint `/tasks/{taskUuid}` but why do we need a task if we already got one back from the generate antimalware report endpoint? Well we need to get a task because the one we got back isn't synced so if we were to try and get the report before the generate task was synced we'd get a 404. 
+
+The following code is how 
 
 
 # Creating an HTML table using the report's content
