@@ -8,6 +8,8 @@ Here we will explain the following examples:
 
 [Get and process events](https://github.com/ilanddev/php-examples/wiki/Get-and-Process-Events)
 
+[Websocket event processing](https://github.com/ilanddev/php-examples/wiki/Websocket-Event-processing)
+
 # Requirements
 
 You need the following PHP library for OAuth2 authorization:
