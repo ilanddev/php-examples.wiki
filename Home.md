@@ -5,7 +5,7 @@ This is a guide to using iland's API with PHP.
 Here we will explain the following examples:
 
 [Getting event reports](https://github.com/ilanddev/php-examples/wiki/Getting-event-reports)
-
+[Get and process events](https://github.com/ilanddev/php-examples/wiki/Get-and-Process-Events)
 
 # Requirements
 
