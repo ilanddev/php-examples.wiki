@@ -64,10 +64,12 @@ Looking at the documentation for what is returned in an event [here](https://us-
 In this example I define some org and vm event types and then filter the event message with the following code:
 ```
 $event = json_decode($msg)->data;
-            if (($event->entity_type == 'IAAS_VM' && in_array($event->type, $GLOBALS['vm_event_types'])) ||
-                ($event->entity_type == 'IAAS_ORGANIZATION' && in_array($event->type, $GLOBALS['org_event_types'])))
-            echo sprintf('User %s initiated event %s for entity %s',
-                    $event->initiated_by_username, $event->type, $event->entity_name) . PHP_EOL;
+if (($event->entity_type == 'IAAS_VM' && in_array($event->type, $GLOBALS['vm_event_types'])) ||
+    ($event->entity_type == 'IAAS_ORGANIZATION' && in_array($event->type, $GLOBALS['org_event_types']))) {
+
+    echo sprintf('User %s initiated event %s for entity %s',
+         $event->initiated_by_username, $event->type, $event->entity_name) . PHP_EOL;
+}
 ```
 
 # Conclusion
