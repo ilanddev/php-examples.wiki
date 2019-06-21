@@ -53,6 +53,12 @@ $conn->on('message', function($msg) use ($conn) {
 
 After we are authenticated the next messages we will be receiving are going to be the events and tasks of the company you specified. 
 
+Since we are dealing with events in this example we need to make sure the message we get is an event and not a task we do this with the following code:
+```
+ $message = json_decode($msg);
+            if($message->type == 'EVENT')
+```
+
 Looking at the documentation for what is returned in an event [here](https://us-east-1.api.ilandcloud.com/doc/current/#/events/getEvent) we can see all the fields we can filter for and then process. 
 
 In this example I define some org and vm event types and then filter the event message with the following code:
